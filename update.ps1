@@ -35,7 +35,7 @@ try {
 }
 # Open it like the original: its own Edge window with no tabs or address bar, and its own profile
 # for saved progress. Without Edge, the normal browser opens it instead.
-$page = [Uri]::new((Join-Path $here 'index.html')).AbsoluteUri
+$page = [Uri]::new((Join-Path $here 'index.html')).AbsoluteUri + '?window=app'  # tells the page it is in its own window
 $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") |
     Where-Object { Test-Path $_ } | Select-Object -First 1
 $saves = Join-Path $env:LOCALAPPDATA 'AimTuner'

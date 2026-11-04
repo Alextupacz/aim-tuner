@@ -1022,6 +1022,11 @@ function startCalibration() {
 
 // A stuck database must never leave a blank window, so opening doesn't wait for long.
 // A copy that turns up after that is still used.
+// The launchers open the page with ?window=app; without it, someone double-clicked index.html.
+if (!new URLSearchParams(location.search).has('window')) {
+  $('tab-note').hidden = false;
+  $('tab-note-hide').onclick = () => { $('tab-note').hidden = true; };
+}
 let opened = false;
 const open = () => { if (!opened) { opened = true; show('setup'); } };
 setTimeout(open, 1500);
