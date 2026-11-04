@@ -1,6 +1,7 @@
-# Fetches the newest Aim Tuner, then opens it. Saved progress lives in the browser, so it is untouched.
-# Only web files are replaced, never this script, so an update can't run anything outside the browser.
-# With no internet, or if anything goes wrong, the copy already here simply opens.
+# AIM_TUNER_LAUNCHER - an update only replaces this file if its copy carries this line.
+# Fetches the newest Aim Tuner, including this launcher, then opens it. Saved progress lives in the
+# browser profile, so it is untouched. With no internet, or if anything goes wrong, the copy here opens.
+# Anyone who can push to the repo can change what this runs, so only the owner should have push access.
 $repo = 'tupaczalex04-bit/aim-tuner'
 $here = $PSScriptRoot
 $work = Join-Path ([IO.Path]::GetTempPath()) ('aim-tuner-' + [guid]::NewGuid())
@@ -23,8 +24,22 @@ try {
         foreach ($needed in 'index.html', 'app.js', 'logic.js') {
             if (-not (Test-Path (Join-Path $new.FullName $needed))) { throw "update is missing $needed" }
         }
-        foreach ($name in 'index.html', 'app.js', 'logic.js', 'icon.png', 'icon.ico', 'README.md') {
-            Copy-Item (Join-Path $new.FullName $name) (Join-Path $here $name) -Force
+        # Every file in the update, so new parts of the app arrive too, with two exceptions:
+        # Start Aim Tuner.cmd is still running while this runs, and Windows reads it line by line, so it is
+        # never replaced. This launcher is only replaced by one that parses and carries the marker line,
+        # because a broken launcher could never fetch the fix. PowerShell has already read this file, so
+        # replacing it now is safe; the new one runs next time.
+        $launcher = Join-Path $new.FullName 'update.ps1'
+        $problems = $null
+        [System.Management.Automation.Language.Parser]::ParseFile($launcher, [ref]$null, [ref]$problems) | Out-Null
+        $launcherOk = (Test-Path $launcher) -and -not $problems -and (Select-String -Path $launcher -Pattern '^# AIM_TUNER_LAUNCHER' -Quiet)
+        Get-ChildItem $new.FullName -Recurse -File | ForEach-Object {
+            $relative = $_.FullName.Substring($new.FullName.Length + 1)
+            if ($relative -in 'Start Aim Tuner.cmd', 'version.txt') { return }
+            if ($relative -eq 'update.ps1' -and -not $launcherOk) { return }
+            $target = Join-Path $here $relative
+            New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+            Copy-Item $_.FullName $target -Force
         }
         Set-Content $versionFile $latest  # last, so an interrupted update simply tries again
     }
