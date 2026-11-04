@@ -33,4 +33,31 @@ try {
 } finally {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }
-if (-not $env:AIM_TUNER_NO_OPEN) { Start-Process (Join-Path $here 'index.html') }
+# Open it like the original: its own Edge window with no tabs or address bar, and its own profile
+# for saved progress. Without Edge, the normal browser opens it instead.
+$page = [Uri]::new((Join-Path $here 'index.html')).AbsoluteUri
+$edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") |
+    Where-Object { Test-Path $_ } | Select-Object -First 1
+$saves = Join-Path $env:LOCALAPPDATA 'AimTuner'
+$options = "--app=`"$page`" --user-data-dir=`"$saves`" --window-size=1280,800 --no-first-run --no-default-browser-check"
+
+# The first time, a Desktop shortcut with the icon. It runs this launcher, so updates keep coming.
+$desktop = if ($env:AIM_TUNER_DESKTOP) { $env:AIM_TUNER_DESKTOP } else { [Environment]::GetFolderPath('Desktop') }
+$link = Join-Path $desktop 'Aim Tuner.lnk'
+if (-not (Test-Path $link)) {
+    try {
+        $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+        $shortcut.TargetPath = Join-Path $PSHOME 'powershell.exe'
+        $shortcut.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+        $shortcut.WorkingDirectory = $here
+        $shortcut.IconLocation = (Join-Path $here 'icon.ico') + ',0'
+        $shortcut.Description = 'Aim Tuner'
+        $shortcut.Save()
+    } catch {
+        # No shortcut is fine; Start Aim Tuner still works.
+    }
+}
+
+if ($env:AIM_TUNER_NO_OPEN) { "would open: $edge $options" }
+elseif ($edge) { Start-Process $edge $options }
+else { Start-Process (Join-Path $here 'index.html') }
