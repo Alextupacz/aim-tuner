@@ -2,7 +2,7 @@
 # Fetches the newest Aim Tuner, including this launcher, then opens it. Saved progress lives in the
 # browser profile, so it is untouched. With no internet, or if anything goes wrong, the copy here opens.
 # Anyone who can push to the repo can change what this runs, so only the owner should have push access.
-$repo = 'tupaczalex04-bit/aim-tuner'
+$repo = 'Alextupacz/aim-tuner'
 $here = $PSScriptRoot
 $work = Join-Path ([IO.Path]::GetTempPath()) ('aim-tuner-' + [guid]::NewGuid())
 $ErrorActionPreference = 'Stop'
