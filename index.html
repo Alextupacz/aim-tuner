@@ -67,7 +67,7 @@ th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
 </head>
 <body>
 <nav aria-label="Main">
-  <div class="brand">Aim Tuner</div>
+  <div class="brand">Aim Tuner <span id="app-version" style="opacity:.55;font-weight:400;font-size:.8em"></span></div>
   <button data-view="setup">Setup</button>
   <button data-view="finder">Sensitivity finder</button>
   <button data-view="train">Train</button>
@@ -95,5 +95,7 @@ th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
 </div>
 <script src="logic.js"></script>
 <script src="app.js"></script>
+<script src="version.js"></script>
+<script>document.getElementById("app-version").textContent = window.AIM_TUNER_VERSION ? "v" + window.AIM_TUNER_VERSION : "";</script>
 </body>
 </html>

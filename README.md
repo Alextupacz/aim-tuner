@@ -8,7 +8,7 @@ Open **Aim Tuner** on the Desktop. It needs Microsoft Edge, which comes with Win
 If you were sent this as a zip, extract it and double-click **Start Aim Tuner**. It
 opens in its own window, adds an **Aim Tuner** shortcut to the Desktop the first time,
 and updates itself each time it starts, launcher included, keeping your progress. To publish an update,
-raise the number in `version.txt` and push to GitHub.
+raise the number in `version.txt` and `version.js` (the one shown next to the name) and push to GitHub.
 
 1. **Setup:** enter your game, DPI and sensitivity, then run the mouse check.
 2. **Sensitivity finder:** run three sessions, ideally on different days. Each tests
